@@ -1,62 +1,136 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>Sana Bir Sorum Var...</title>
-    <style>
-        body {
-            background-color: #0d0d0d;
-            color: #ff3333;
-            font-family: 'Courier New', monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-            overflow: hidden;
-            text-align: center;
-        }
-        h1 { font-size: 2.5rem; text-shadow: 0 0 10px red; }
-        .butonlar { margin-top: 30px; }
-        button {
-            padding: 15px 30px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            border: none;
-            border-radius: 5px;
-            margin: 0 15px;
-            font-weight: bold;
-        }
-        #evetBtn { background-color: #28a745; color: white; }
-        #hayirBtn { background-color: #dc3545; color: white; position: absolute; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sana Bir Sorum Var...</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111118;
+      color: #f5f5f5;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1b26;
+      border: 1px solid #323246;
+      border-radius: 16px;
+      padding: 28px 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .board h2 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .box-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .small-box {
+      width: 120px;
+      padding: 12px 10px;
+      background: #272738;
+      color: #ffffff;
+      border: 1px solid #454563;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .small-box:hover {
+      background: #35354d;
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #question-section h1 {
+      font-size: 1.7rem;
+      margin-bottom: 22px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #yes-btn {
+      background: #ff7b29;
+      color: #111118;
+    }
+
+    #no-btn {
+      background: #2f2f42;
+      color: #f5f5f5;
+    }
+
+    #result {
+      margin-top: 18px;
+      font-size: 1.05rem;
+      color: #ffb380;
+    }
+  </style>
 </head>
 <body>
-
-    <h1 id="baslik">Bu gece benimle korku filmi izler misin? 👻</h1>
-    
-    <div class="butonlar">
-        <button id="evetBtn" onclick="korkut()">Evet 🎃</button>
-        <button id="hayirBtn" onmouseover="kac()">Hayır 🕸️</button>
+  <div id="intro-board" class="board">
+    <h2>En iyisi kim</h2>
+    <div class="box-row">
+      <button type="button" class="small-box" onclick="goNext()">CORS</button>
+      <button type="button" class="small-box" onclick="goNext()">Yelus</button>
     </div>
+  </div>
 
-    <script>
-        function kac() {
-            const btn = document.getElementById('hayirBtn');
-            const x = Math.random() * (window.innerWidth - 100);
-            const y = Math.random() * (window.innerHeight - 50);
-            btn.style.left = x + 'px';
-            btn.style.top = y + 'px';
-        }
+  <div id="question-section" class="hidden">
+    <h1>Bu gece benimle korku filmi izler misin? 👻</h1>
+    <div class="actions">
+      <button type="button" id="yes-btn" onclick="showReply('Harika, o zaman bu gece korku filmi izliyoruz! 🎃')">Evet 🎃</button>
+      <button type="button" id="no-btn" onclick="showReply('Belki başka bir gece o zaman... 🕸')">Hayır 🕸</button>
+    </div>
+    <p id="result"></p>
+  </div>
 
-        function korkut() {
-            document.body.style.backgroundColor = "red";
-            document.getElementById('baslik').innerText = "HARİKA! ARKANA BAKMA... 💀";
-            document.getElementById('baslik').style.color = "black";
-            document.querySelector('.butonlar').style.display = "none";
-        }
-    </script>
+  <script>
+    function goNext() {
+      document.getElementById('intro-board').classList.add('hidden');
+      document.getElementById('question-section').classList.remove('hidden');
+    }
 
+    function showReply(text) {
+      document.getElementById('result').textContent = text;
+    }
+  </script>
 </body>
 </html>
