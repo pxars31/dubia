@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sana Bir Sorum Var...</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #ff3333;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+        h1 { font-size: 2.5rem; text-shadow: 0 0 10px red; }
+        .butonlar { margin-top: 30px; }
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        #evetBtn { background-color: #28a745; color: white; }
+        #hayirBtn { background-color: #dc3545; color: white; position: absolute; }
+    </style>
+</head>
+<body>
+
+    <h1 id="baslik">Bu gece benimle korku filmi izler misin? 👻</h1>
+    
+    <div class="butonlar">
+        <button id="evetBtn" onclick="korkut()">Evet 🎃</button>
+        <button id="hayirBtn" onmouseover="kac()">Hayır 🕸️</button>
+    </div>
+
+    <script>
+        function kac() {
+            const btn = document.getElementById('hayirBtn');
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function korkut() {
+            document.body.style.backgroundColor = "red";
+            document.getElementById('baslik').innerText = "HARİKA! ARKANA BAKMA... 💀";
+            document.getElementById('baslik').style.color = "black";
+            document.querySelector('.butonlar').style.display = "none";
+        }
+    </script>
+
+</body>
+</html>
