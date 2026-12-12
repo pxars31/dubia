@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="preload" as="image" href="numi.jpg" />
   <style>
     * {
       box-sizing: border-box;
@@ -112,8 +113,69 @@
       border: 2px solid #2ce6ff;
     }
 
+    #intro-msg {
+      margin-top: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ff6b81;
+      min-height: 1.3em;
+    }
+
+    #dare-btn {
+      margin-top: 10px;
+      padding: 10px 18px;
+      background: #2f2f42;
+      color: #ffffff;
+      border: 1px solid #ff4fa3;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #dare-btn:active {
+      background: #43283d;
+    }
+
+    #scare-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ff002b;
+      animation: bgFlash 0.14s steps(1, end) infinite;
+      touch-action: manipulation;
+    }
+
+    #scare-overlay img {
+      width: 100vw;
+      height: 100dvh;
+      object-fit: cover;
+      display: block;
+      animation: imgColorFlash 0.14s steps(1, end) infinite;
+    }
+
+    @keyframes bgFlash {
+      0% { background: #ff002b; opacity: 1; }
+      25% { background: #000000; opacity: 0.15; }
+      50% { background: #00f0ff; opacity: 1; }
+      75% { background: #a200ff; opacity: 0.25; }
+      100% { background: #ffe600; opacity: 1; }
+    }
+
+    @keyframes imgColorFlash {
+      0% { filter: hue-rotate(0deg) contrast(1.8) saturate(2.4); }
+      25% { filter: hue-rotate(90deg) invert(1) contrast(2); }
+      50% { filter: hue-rotate(180deg) contrast(1.9) saturate(2.6); }
+      75% { filter: hue-rotate(270deg) contrast(2.1) saturate(2.2); }
+      100% { filter: hue-rotate(360deg) contrast(1.8); }
+    }
+
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     #question-section {
@@ -164,17 +226,19 @@
 </head>
 <body>
   <div id="intro-board" class="board">
-    <h2>En iyisi kim</h2>
+    <h2>En iyisi kim amk?</h2>
     <div class="box-row">
       <button type="button" class="small-box" onclick="goNext()">
         <img src="./cors.png?v=2" width="38" height="38" alt="『𝐂.𝐎.𝐑.𝐒』" class="btn-icon cors-icon" />
         <span class="cors-name">『&#x1D402;.&#x1D40E;.&#x1D411;.&#x1D412;』</span>
       </button>
-      <button type="button" class="small-box" onclick="goNext()">
+      <button type="button" class="small-box" onclick="wrongPick()">
         <img src="./yelus.png?v=2" width="38" height="38" alt="爱｜ζYelusツ" class="btn-icon yelus-icon" />
         <span class="yelus-name">&#x7231;&#xFF5C;&#x03B6;Yelus&#x30C4;</span>
       </button>
     </div>
+    <p id="intro-msg"></p>
+    <button type="button" id="dare-btn" class="hidden" onclick="triggerScare()">Siktir lan</button>
   </div>
 
   <div id="question-section" class="hidden">
@@ -186,10 +250,27 @@
     <p id="result"></p>
   </div>
 
+  <div id="scare-overlay" class="hidden" onclick="closeScare()">
+    <img src="numi.jpg" alt="numi" />
+  </div>
+
   <script>
     function goNext() {
       document.getElementById('intro-board').classList.add('hidden');
       document.getElementById('question-section').classList.remove('hidden');
+    }
+
+    function wrongPick() {
+      document.getElementById('intro-msg').textContent = 'Bilemedin amk';
+      document.getElementById('dare-btn').classList.remove('hidden');
+    }
+
+    function triggerScare() {
+      document.getElementById('scare-overlay').classList.remove('hidden');
+    }
+
+    function closeScare() {
+      document.getElementById('scare-overlay').classList.add('hidden');
     }
 
     function showReply(text) {
