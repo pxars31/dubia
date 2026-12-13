@@ -255,155 +255,27 @@
   </div>
 
   <script>
-    let audioCtx = null;
-    let activeNodes = [];
-    let stopTimer = null;
-
-    function makeDistortionCurve(amount) {
-      const samples = 44100;
-      const curve = new Float32Array(samples);
-      for (let i = 0; i < samples; i++) {
-        const x = (i * 2) / samples - 1;
-        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-      }
-      return curve;
+    function goNext() {
+      document.getElementById('intro-board').classList.add('hidden');
+      document.getElementById('question-section').classList.remove('hidden');
     }
 
-    function stopScareSound() {
-      if (stopTimer) {
-        clearTimeout(stopTimer);
-        stopTimer = null;
-      }
-      activeNodes.forEach((node) => {
-        try {
-          node.stop();
-        } catch (e) {}
-        try {
-          node.disconnect();
-        } catch (e) {}
-      });
-      activeNodes = [];
+    function wrongPick() {
+      document.getElementById('intro-msg').textContent = 'Bilemedin amk';
+      document.getElementById('dare-btn').classList.remove('hidden');
     }
 
-    function startScareSound() {
-      stopScareSound();
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
+    function triggerScare() {
+      document.getElementById('scare-overlay').classList.remove('hidden');
+    }
 
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+    function closeScare() {
+      document.getElementById('scare-overlay').classList.add('hidden');
+    }
 
-      const now = audioCtx.currentTime;
-      const duration = 2.8;
-
-      const master = audioCtx.createGain();
-      master.gain.setValueAtTime(0.95, now);
-      master.gain.setValueAtTime(0.95, now + duration - 0.25);
-      master.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-      const shaper = audioCtx.createWaveShaper();
-      shaper.curve = makeDistortionCurve(320);
-      shaper.oversample = '4x';
-
-      shaper.connect(master);
-      master.connect(audioCtx.destination);
-
-      const shriekFreqs = [,
- ,
-        [932, 2650, 1690]
-      ];
-      shriekFreqs.forEach(([startF, peakF, endF]) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(startF, now);
-        osc.frequency.exponentialRampToValueAtTime(peakF, now + 0.14);
-        osc.frequency.exponentialRampToValueAtTime(endF, now + duration);
-        gain.gain.setValueAtTime(0.45, now);
-        osc.connect(gain);
-        gain.connect(shaper);
-        osc.start(now);
-        osc.stop(now + duration);
-        activeNodes.push(osc);
-      });
-
-      const lfo = audioCtx.createOscillator();
-      const lfoGain = audioCtx.createGain();
-      lfo.type = 'square';
-      lfo.frequency.setValueAtTime(34, now);
-      lfoGain.gain.setValueAtTime(260, now);
-      lfo.connect(lfoGain);
-      activeNodes.push(lfo);
-
-      const modOsc = audioCtx.createOscillator();
-      modOsc.type = 'sawtooth';
-      modOsc.frequency.setValueAtTime(1420, now);
-      lfoGain.connect(modOsc.frequency);
-      modOsc.connect(shaper);
-      lfo.start(now);
-      modOsc.start(now);
-      lfo.stop(now + duration);
-      modOsc.stop(now + duration);
-      activeNodes.push(modOsc);
-
-      const sub = audioCtx.createOscillator();
-      const subGain = audioCtx.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(125, now);
-      sub.frequency.exponentialRampToValueAtTime(34, now + 0.7);
-      subGain.gain.setValueAtTime(1.0, now);
-      sub.connect(subGain);
-      subGain.connect(master);
-      sub.start(now);
-      sub.stop(now + duration);
-      activeNodes.push(sub);
-
-      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
-      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-data[i] = Math.random() * 2 - 1;
-}
-const noise = audioCtx.createBufferSource();
-noise.buffer = noiseBuffer;
-const bandpass = audioCtx.createBiquadFilter();
-bandpass.type = 'bandpass';
-bandpass.frequency.setValueAtTime(1900, now);
-bandpass.frequency.exponentialRampToValueAtTime(950, now + duration);
-bandpass.Q.setValueAtTime(1.4, now);
-const noiseGain = audioCtx.createGain();
-noiseGain.gain.setValueAtTime(0.85, now);
-noise.connect(bandpass);
-bandpass.connect(noiseGain);
-noiseGain.connect(shaper);
-noise.start(now);
-noise.stop(now + duration);
-activeNodes.push(noise);
-stopTimer = setTimeout(stopScareSound, duration * 1000);
-}
-function goNext() {
-document.getElementById('intro-board').classList.add('hidden');
-document.getElementById('question-section').classList.remove('hidden');
-}
-function wrongPick() {
-document.getElementById('intro-msg').textContent = 'Bilemedin amk';
-document.getElementById('dare-btn').classList.remove('hidden');
-}
-function triggerScare() {
-document.getElementById('scare-overlay').classList.remove('hidden');
-startScareSound();
-}
-function closeScare() {
-stopScareSound();
-document.getElementById('scare-overlay').classList.add('hidden');
-}
-function showReply(text) {
-document.getElementById('result').textContent = text;
-}
+    function showReply(text) {
+      document.getElementById('result').textContent = text;
+    }
   </script>
 </body>
-</html>
+  </html>
