@@ -255,6 +255,105 @@
   </div>
 
   <script>
+    let audioCtx = null;
+    let activeNodes = [];
+
+    function makeDistortionCurve(amount) {
+      const n = 44100;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function playScareSound() {
+      stopScareSound();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      const duration = 2.6;
+
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(1.0, now);
+      master.gain.setValueAtTime(1.0, now + duration - 0.25);
+      master.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      const shaper = audioCtx.createWaveShaper();
+      shaper.curve = makeDistortionCurve(160);
+      shaper.oversample = '4x';
+
+      shaper.connect(master);
+      master.connect(audioCtx.destination);
+
+      const freqs = [,
+ ,
+        [980, 3100]
+      ];
+      freqs.forEach(([startF, endF]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(endF, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(startF * 1.4, now + 0.55);
+        osc.frequency.exponentialRampToValueAtTime(endF * 0.9, now + duration);
+
+        gain.gain.setValueAtTime(0.35, now);
+        osc.connect(gain);
+        gain.connect(shaper);
+        osc.start(now);
+        osc.stop(now + duration);
+        activeNodes.push(osc);
+      });
+
+      const sub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      sub.type = 'square';
+      sub.frequency.setValueAtTime(95, now);
+      sub.frequency.exponentialRampToValueAtTime(34, now + duration);
+      subGain.gain.setValueAtTime(0.65, now);
+      sub.connect(subGain);
+      subGain.connect(shaper);
+      sub.start(now);
+      sub.stop(now + duration);
+      activeNodes.push(sub);
+
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.7, now);
+      noise.connect(noiseGain);
+      noiseGain.connect(shaper);
+      noise.start(now);
+      noise.stop(now + duration);
+      activeNodes.push(noise);
+    }
+
+    function stopScareSound() {
+      activeNodes.forEach((node) => {
+        try {
+          node.stop();
+        } catch (_) {}
+      });
+      activeNodes = [];
+    }
+
     function goNext() {
       document.getElementById('intro-board').classList.add('hidden');
       document.getElementById('question-section').classList.remove('hidden');
@@ -266,16 +365,3 @@
     }
 
     function triggerScare() {
-      document.getElementById('scare-overlay').classList.remove('hidden');
-    }
-
-    function closeScare() {
-      document.getElementById('scare-overlay').classList.add('hidden');
-    }
-
-    function showReply(text) {
-      document.getElementById('result').textContent = text;
-    }
-  </script>
-</body>
-</html>
